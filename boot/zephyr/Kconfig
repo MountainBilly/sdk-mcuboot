@@ -317,18 +317,6 @@ config BOOT_SIGNATURE_USING_KMU
 	  MCUboot will use keys provisioned to the device key management unit for signature
 	  verification instead of compiling in key data from a file.
 
-if BOOT_SIGNATURE_USING_KMU
-
-config BOOT_SIGNATURE_KMU_SLOTS
-	int "KMU key slots"
-	range 1 3
-	default 1
-	help
-	  Selects the number of KMU key slots (also known as generations) to use when verifying
-	  an image.
-
-endif
-
 if !BOOT_SIGNATURE_USING_KMU
 
 config BOOT_SIGNATURE_KEY_FILE
@@ -365,12 +353,6 @@ config MCUBOOT_CLEANUP_ARM_CORE
 	  may be initialised in RAM which is then used by the application
 	  start-up code which can cause a module fault and potentially make the
 	  module irrecoverable.
-
-config MCUBOOT_CLEANUP_RAM
-	bool "Perform RAM cleanup"
-	depends on CPU_CORTEX_M4 || CPU_CORTEX_M33
-	help
-	  Sets contents of memory to 0 before jumping to application.
 
 # Disable MBEDTLS from being selected if NRF_SECURITY is enabled, and use default NRF_SECURITY
 # configuration file for MBEDTLS
@@ -429,6 +411,15 @@ config BOOT_PREFER_SWAP_MOVE
 	  swap move.
 
 if !SINGLE_APPLICATION_SLOT
+#enable support application delta updates, added by Noy 2022-10-09
+config BOOT_UPGRADE_APP_DELTA
+	bool "App delta update support"
+	default n
+	help
+	  Enable support for updates to the application firmware. 
+	  If y, images in the secondary slot can be smaller than a entire application image ,
+	  it's just a patch file only the parts of the firmware that have changed instead of the whole firmware.
+	  
 choice BOOT_IMAGE_UPGRADE_MODE
 	prompt "Image upgrade modes"
 	default BOOT_SWAP_USING_MOVE if BOOT_PREFER_SWAP_MOVE
